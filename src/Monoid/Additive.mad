@@ -1,0 +1,110 @@
+import type { Comparison } from "Compare"
+
+import { EQ, GT, LT } from "Compare"
+import List from "List"
+
+
+
+type Additive a = AddZero | Additive(a)
+adulterate = (a, b) => where(#[a, b]) {
+  #[Additive(_a), Additive(_b)] =>
+    do {
+      ab = _a + _b
+      return ab == 0 ? AddZero : Additive(ab)
+    }
+
+  #[AddZero, Additive(_b)] =>
+    _b == 0 ? AddZero : Additive(_b)
+
+  #[Additive(_a), AddZero] =>
+    _a == 0 ? AddZero : Additive(_a)
+
+  _ =>
+    AddZero
+}
+compareAdditives :: (Comparable a, Eq a) => Additive a -> Additive a -> Comparison
+compareAdditives = (a, b) => where(#[a, b]) {
+  #[AddZero, Additive(x)] =>
+    LT
+
+  #[Additive(x), AddZero] =>
+    GT
+
+  #[AddZero, AddZero] =>
+    EQ
+
+  #[Additive(_a), Additive(_b)] =>
+    compare(_a, _b)
+}
+instance (Comparable a,
+Eq a) => Comparable (Additive a) {
+  compare = compareAdditives
+}
+// normalize :: Eq a => Additive a -> Additive a
+export normalize = where {
+  Additive(x) =>
+    x == 0 ? AddZero : Additive(x)
+
+  _ =>
+    AddZero
+}
+adulterateFloat :: Eq Float => Additive Float -> Additive Float -> Additive Float
+adulterateFloat = adulterate
+adulterateInteger :: Eq Integer => Additive Integer -> Additive Integer -> Additive Integer
+adulterateInteger = adulterate
+adulterateShort :: Eq Short => Additive Short -> Additive Short -> Additive Short
+adulterateShort = adulterate
+adulterateByte :: Eq Byte => Additive Byte -> Additive Byte -> Additive Byte
+adulterateByte = adulterate
+// We can't subclass against Number, so we gotta go wide
+instance Semigroup (Additive Float) {
+  assoc = adulterateFloat
+}
+instance Semigroup (Additive Integer) {
+  assoc = adulterateInteger
+}
+instance Semigroup (Additive Short) {
+  assoc = adulterateShort
+}
+instance Semigroup (Additive Byte) {
+  assoc = adulterateByte
+}
+instance Monoid (Additive Float) {
+  mappend = adulterateFloat
+
+  mconcat = List.reduce(adulterateFloat, mempty)
+
+  mempty = AddZero
+}
+instance Monoid (Additive Byte) {
+  mappend = adulterateByte
+
+  mconcat = List.reduce(adulterateByte, mempty)
+
+  mempty = AddZero
+}
+instance Monoid (Additive Short) {
+  mappend = adulterateShort
+
+  mconcat = List.reduce(adulterateShort, mempty)
+
+  mempty = AddZero
+}
+instance Monoid (Additive Integer) {
+  mappend = adulterateInteger
+
+  mconcat = List.reduce(adulterateInteger, mempty)
+
+  mempty = AddZero
+}
+instance Functor Additive {
+  map = (fn, x) => where(x) {
+    Additive(_x) =>
+      Additive(fn(_x))
+
+    AddZero =>
+      AddZero
+  }
+}
+// create :: (Number a, Eq a) => a -> Additive a
+export create = (v) => v == 0 ? AddZero : Additive(v)
