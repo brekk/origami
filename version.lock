@@ -1,5 +1,5 @@
 {
-  "buildHash": "d906cfd8861b89cb0da169d3449d7eb4",
+  "buildHash": "4f344dcb2998eb0f3251a61b9836d482",
   "jsApi": {
     "apiAliases": {},
     "apiInstances": ["Foldable Maybe"],
@@ -90,5 +90,5 @@
     },
     "apiTypes": {}
   },
-  "versionHash": "fbacc30a1f288ebf360ad2de66710082"
+  "versionHash": "7f76975313afde67f0b4efca59761e8a"
 }
