@@ -1,12 +1,9 @@
 import type { Comparison } from "Compare"
-import type { Either } from "Either"
 import type { Maybe } from "Maybe"
 
 import {} from "Alternative"
-import { EQ, GT, LT } from "Compare"
-import { Left, Right } from "Either"
+import { GT, LT } from "Compare"
 import Fn from "Function"
-import List from "List"
 import Math from "Math"
 import { Just, Nothing } from "Maybe"
 
@@ -84,30 +81,47 @@ export intercalate = (sep, xs) => pipe(
 )(xs)
 // `foldMap` but with each element surrounded by some fixed value.
 // there's a more specific Endo monoid version available in `src/Monoid/Endo.mad`
-
 surroundMap :: (Foldable f, Semigroup m) => m -> (a -> m) -> f a -> m
 export surroundMap = (base, transform, xs) => foldRight(
   (a, acc) => assoc(base, assoc(transform(a), acc)),
   base,
   xs,
 )
+// `fold` but with each element surrounded by some fixed value.
+surround :: (Foldable f, Semigroup m) => m -> f a -> m
 export surround = surroundMap($, Fn.identity)
+// `all f` is the same as `pipe(map f, and)`; map a function over the structure,
+// and then get the conjunction of the results.
 all :: Foldable f => (a -> Boolean) -> f a -> Boolean
 export all = (f, xs) => foldLeft((acc, x) => acc && f(x), true, xs)
+// The conjunction of all the values in a data structure. When specialized
+// to `Boolean`, this function will test whether all of the values in a data
+// structure are `true`.
 export and = all(Fn.identity)
+// `any(fn)` is the same as `pipe(map(fn), or)`; map a function over the structure,
+// and then get the disjunction of the results.
 any :: Foldable f => (a -> Boolean) -> f a -> Boolean
 export any = (f, xs) => foldLeft((acc, x) => acc || f(x), false, xs)
+// The disjunction of all the values in a data structure. When specialized
+// to `Boolean`, this function will test whether any of the values in a data
+// structure is `true`.
+export or = any(Fn.identity)
+// The sum of all values in a numeric data structure
 sum :: (Number a, Foldable f) => f a -> a
 export sum = foldLeft(Math.add, 0)
+// The product of all values in a numeric data structure
 product :: (Number a, Foldable f) => f a -> a
 export product = foldLeft(Math.multiply, 1)
+// Test whether a value is an element of a data structure. 
 elem :: (Foldable f, Eq a) => a -> f a -> Boolean
 export elem = pipe(
   Fn.equals,
   any,
 )
+// Test whether a value is not an element of a data structure
 notElem :: (Foldable f, Eq a) => a -> f a -> Boolean
 export notElem = (a, as) => !elem(a, as)
+// Try to get the nth element from the left in a data structure
 indexLeft :: Foldable f => Integer -> f a -> Maybe a
 export indexLeft = (idx, xs) => pipe(
   foldLeft(
@@ -122,6 +136,7 @@ export indexLeft = (idx, xs) => pipe(
   ),
   .found,
 )(xs)
+// Try to get the nth element from the right in a data structure
 indexRight :: Foldable f => Integer -> f a -> Maybe a
 export indexRight = (idx, xs) => pipe(
   foldRight(
@@ -136,6 +151,7 @@ export indexRight = (idx, xs) => pipe(
   ),
   .found,
 )(xs)
+// Try to find an element in a data structure which satisfies a predicate.
 find :: Foldable f => (a -> Boolean) -> f a -> Maybe a
 export find = (p, xs) => foldLeft(
   (found, x) => where(found) {
@@ -148,6 +164,7 @@ export find = (p, xs) => foldLeft(
   Nothing,
   xs,
 )
+// Try to find an element in a data structure which satisfies a predicate mapping.
 findMap :: Foldable f => (a -> Maybe b) -> f a -> Maybe b
 export findMap = (p, xs) => foldLeft(
   (found, x) => where(found) {
@@ -160,6 +177,9 @@ export findMap = (p, xs) => foldLeft(
   Nothing,
   xs,
 )
+// Find the largest element of a structure, according to a given comparison
+// function. The comparison function should represent a total ordering (see
+// the `Comparison` type class laws); if it does not, the behaviour is undefined.
 maximumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
 export maximumBy = (cmp, xs) => foldLeft(
   (best, y) => where(best) {
@@ -172,7 +192,11 @@ export maximumBy = (cmp, xs) => foldLeft(
   Nothing,
   xs,
 )
+// Find the largest element of a structure, using `compare`
 export maximum = maximumBy(compare)
+// Find the smallest element of a structure, according to a given comparison
+// function. The comparison function should represent a total ordering (see
+// the `Comparison` type class laws); if it does not, the behaviour is undefined.
 minimumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
 export minimumBy = (cmp, xs) => foldLeft(
   (best, y) => where(best) {
@@ -185,10 +209,13 @@ export minimumBy = (cmp, xs) => foldLeft(
   Nothing,
   xs,
 )
+// Find the smallest element of a structure, using `compare`
 export minimum = minimumBy(compare)
-// test whether a Foldable structure is empty
+// test whether a structure is empty
 export isEmpty = foldRight((_, _) => false, true)
+// get the length of the structure
 export length = foldLeft((c, _) => Math.add(1, c), 0)
+// Lookup a value in a data structure of `Tuple`s, generalizing association lists.
 lookup :: (Foldable f, Eq a) => a -> f #[a, b] -> Maybe b
 export lookup = (key, xs) => foldLeft(
   (found, pair) => where(found) {
