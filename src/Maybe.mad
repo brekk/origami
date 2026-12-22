@@ -6,22 +6,26 @@ import {} from "@/Origami"
 
 
 
+foldRightMaybe :: Foldable f => (a -> b -> b) -> b -> f a -> b
+export foldRightMaybe = (fn, z, mb) => where(mb) {
+  Nothing =>
+    z
+
+  Just(x) =>
+    fn(x, z)
+}
+foldLeftMaybe :: Foldable f => (b -> a -> b) -> b -> f a -> b
+export foldLeftMaybe = (fn, z, mb) => where(mb) {
+  Nothing =>
+    z
+
+  Just(x) =>
+    fn(z, x)
+}
 instance Foldable Maybe {
-  foldLeft = (fn, z, mb) => where(mb) {
-    Nothing =>
-      z
+  foldLeft = foldLeftMaybe
 
-    Just(x) =>
-      fn(z, x)
-  }
-
-  foldRight = (fn, z, mb) => where(mb) {
-    Nothing =>
-      z
-
-    Just(x) =>
-      fn(x, z)
-  }
+  foldRight = foldRightMaybe
 }
 export foldMap = (fn, m) => where(m) {
   Nothing =>

@@ -1,6 +1,7 @@
 import type { Maybe } from "Maybe"
 
 import Either from "Either"
+import { Left, Right } from "Either"
 import List from "List"
 import { Just, Nothing } from "Maybe"
 import {} from "Monad"
@@ -18,22 +19,48 @@ subR = (x, acc) => x - acc
 subL = (acc, x) => acc - x
 cons = (x, acc) => [x, ...acc]
 snoc = (acc, x) => [x, ...acc]
+check :: Integer -> Either Integer Integer
+check = (x) => x > 1 ? Left(x) : Right(x)
+safeSub :: Integer -> Integer -> Either Integer Integer
+safeSub = (acc, x) => x < 0 ? Left(x) : Right(acc - x)
 testFoldRight = Study.report(Study.caseN3(foldRight))
 testFoldLeft = Study.report(Study.caseN3(foldLeft))
-testFoldMapList = Study.report(Study.caseN2(_List.foldMap))
+testFoldMap = Study.report(Study.caseN2(Origami.foldMap))
 testFoldMapMaybe = Study.report(Study.caseN2(_Maybe.foldMap))
-testFoldRight(
-  "foldRight - List",
+testTraverseDrop = Study.report(Study.caseN2(Origami.traverseDrop))
+testForDrop = Study.report(Study.caseN2(Origami.forDrop))
+testFoldM = Study.report(Study.caseN3(Origami.foldM))
+testTraverseDrop(
+  "traverseDrop",
   [
-    // 1 - (2 - (3 - 0))
-    #[#[subR, 0, [1, 2, 3]], 2],
-    #[#[subR, 7, []], 7],
+    #[#[check, []], Right({})],
+    #[#[check, [1, 0, 1]], Right({})],
+    // first failure, not last
+    #[#[check, [1, 2, 3]], Left(2)],
   ],
 )
-testFoldRight(
-  "foldRight - Either",
-  [#[#[subR, 0, Either.Right(4)], 4], #[#[subR, 7, Either.Left(10)], 7]],
+Study.report(Origami.sequenceDrop, "sequenceDrop", [#[[["a"], ["b"]], [{}]]])
+testForDrop(
+  "forDrop",
+  [
+    #[#[[], check], Right({})],
+    #[#[[1, 0, 1], check], Right({})],
+    // first failure, not last
+    #[#[[1, 2, 3], check], Left(2)],
+  ],
 )
+testFoldM(
+  "foldM",
+  [
+    #[#[safeSub, 10, []], Right(10)],
+    // ((10 - 1) - 2) - 3
+    #[#[safeSub, 10, [1, 2, 3]], Right(4)],
+    // first failure, not last
+    #[#[safeSub, 10, [1, -2, -3]], Left(-2)],
+  ],
+)
+testFoldRight("foldRight - List", [#[#[subR, 0, [1, 2, 3]], 2], #[#[subR, 7, []], 7]])
+testFoldRight("foldRight - Either", [#[#[subR, 0, Right(4)], 4], #[#[subR, 7, Left(10)], 7]])
 testFoldLeft(
   "foldLeft - List",
   [
@@ -44,11 +71,7 @@ testFoldLeft(
 )
 testFoldLeft(
   "foldLeft - Either",
-  [
-    #[#[subL, 0, Either.Right(10)], -10],
-    #[#[subL, 4, Either.Right(10)], -6],
-    #[#[subL, 7, Either.Left(10)], 7],
-  ],
+  [#[#[subL, 0, Right(10)], -10], #[#[subL, 4, Right(10)], -6], #[#[subL, 7, Left(10)], 7]],
 )
 testFoldRight(
   "foldRight - cons rebuilds the list",
@@ -57,19 +80,11 @@ testFoldRight(
 testFoldLeft("foldLeft - snoc reverses the list", [#[#[snoc, [], [1, 2, 3]], [3, 2, 1]]])
 testFoldRight("foldRight - Maybe", [#[#[subR, 10, Just(3)], -7], #[#[subR, 10, Nothing], 10]])
 testFoldLeft("foldLeft - Maybe", [#[#[subL, 10, Just(3)], 7], #[#[subL, 10, Nothing], 10]])
-testFoldMapList(
-  "foldMap - String monoid over List",
-  [#[#[show, [1, 2, 3]], "123"], #[#[show, []], ""]],
-)
-testFoldMapList(
+testFoldMap("foldMap - String monoid over List", [#[#[show, [1, 2, 3]], "123"], #[#[show, []], ""]])
+testFoldMap(
   "foldMap - List monoid keeps order",
   [#[#[(x) => [x, x], [1, 2, 3]], [1, 1, 2, 2, 3, 3]]],
 )
 testFoldMapMaybe("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
-Study.report(
-  Study.caseN2(Origami.foldMap),
-  "foldMap - Either",
-  [#[#[show, Either.Right(5)], "5"], #[#[show, Either.Left(20)], ""]],
-)
-
-// Study.report(Origami.fold, "fold", [#[[5], 5]])
+testFoldMap("foldMap - Either", [#[#[show, Right(5)], "5"], #[#[show, Left(20)], ""]])
+Study.report(Origami.fold, "fold", [#[["a", "b", "c"], "abc"]])

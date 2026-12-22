@@ -1,21 +1,64 @@
-import {} from "Monad"
+import type { Either } from "Either"
+import type { Maybe } from "Maybe"
+
+import {} from "Alternative"
+import { Left, Right } from "Either"
+import Fn from "Function"
+import List from "List"
+import { Just, Nothing } from "Maybe"
 
 
 
 // Based on
 // https://github.com/purescript/purescript-foldable-traversable
+// /*
 
+// `Foldable` represents data structures which can be _folded_.
+// `foldRight` folds a structure from the right
+// `foldLeft` folds a structure from the left
 interface Foldable f {
   foldLeft :: (b -> a -> b) -> b -> f a -> b
 
   foldRight :: (a -> b -> b) -> b -> f a -> b
 }
-// foldMap :: (a -> m) -> f a -> m
-// we're not currently defining our instance with `foldMap` as an instance definition
-// but instead something derived
+// */
+/*
+// ideally we could use this, but currently it seems like I cannot get `foldMap` to be happy with List as a Monoid
+interface Monoid m => Foldable f {
+  foldLeft :: (b -> a -> b) -> b -> f a -> b
+  foldMap :: (a -> m) -> f a -> m
+  foldRight :: (a -> b -> b) -> b -> f a -> b
+}
+*/
+
+// folds a structure by accumulating values in a `Monoid` 
 foldMap :: (Foldable f, Monoid m) => (a -> m) -> f a -> m
 export foldMap = (_fold, foldable) => foldRight(
-  (x, acc) => mappend(_fold(x), acc),
+  (x, acc) => pipe(
+    _fold,
+    mappend($, acc),
+  )(x),
   mempty,
   foldable,
 )
+// Fold a data structure, accumulating values in some `Monoid`
+fold :: (Foldable f, Monoid m) => f m -> m
+export fold = foldMap(Fn.identity)
+// Similar to 'foldLeft', but the result is encapsulated in a monad.
+foldM :: (Foldable f, Monad m) => (b -> a -> m b) -> b -> f a -> m b
+export foldM = (f, base, xs) => foldLeft((acc, a) => chain(f($, a), acc), of(base), xs)
+// Traverse a data structure, performing some effects encoded by an
+// `Applicative` functor at each value, ignoring the final result.
+traverseDrop :: (Foldable f, Monad m) => (a -> m b) -> f a -> m {}
+export traverseDrop = (f, xs) => foldLeft(
+  (acc, x) => chain((_) => chain((_) => of({}), f(x)), acc),
+  of({}),
+  xs,
+)
+// Perform all of the effects in some data structure in the order
+// given by the `Foldable` instance, ignoring the final result.
+export sequenceDrop = traverseDrop(Fn.identity)
+// A version of `traverse_` with its arguments flipped.
+// This can be useful when running an action written using do notation
+forDrop :: (Foldable f, Monad m) => f a -> (a -> m b) -> m {}
+export forDrop = Fn.flip(traverseDrop)

@@ -1,9 +1,19 @@
 import IO from "IO"
+import List from "List"
+import { Just, Nothing } from "Maybe"
+
+import { foldRightMaybe } from "@/Maybe"
+import {} from "@/Origami"
 
 
 
+// foldRight can be swapped out for foldRightMaybe
+// and it will work. As is, it can't find the instance?
+showMaybe :: Foldable f => String -> b -> f a -> b
+showMaybe = (k, x) => pipe(
+  foldRight(IO.pTrace(k)),
+)(x)
 main = () => {
-  pipe(
-    IO.pTrace("Main file for:"),
-  )("origami")
+  showMaybe("1", Nothing)
+  showMaybe("2", Just("hey!"))
 }
