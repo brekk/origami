@@ -108,3 +108,63 @@ Study.report(
   "surroundMap",
   [#[#["*", String.join(" -> "), [["a", "b", "c"]]], "*a -> b -> c*"]],
 )
+Study.report(Study.caseN2(Origami.surround), "surround", [#[#["*", ["a", "b", "c"]], "*a*b*c*"]])
+Study.report(Study.caseN2(Origami.all), "all", [#[#[(x) => x % 2 == 0, List.range(0, 10)], false]])
+Study.report(Study.caseN2(Origami.any), "any", [#[#[(x) => x % 2 == 0, List.range(0, 10)], true]])
+Study.report(Origami.and, "and", [#[[true, true, true], true], #[[false, true, true], false]])
+Study.report(Origami.sum, "sum", [#[List.range(0, 10), 45]])
+Study.report(Origami.product, "product", [#[List.range(1, 10), 362880]])
+Study.report(
+  Study.caseN2(Origami.elem),
+  "elem",
+  [#[#[4, List.range(1, 10)], true], #[#[4, List.range(10, 20)], false]],
+)
+Study.report(
+  Study.caseN2(Origami.notElem),
+  "notElem",
+  [#[#[4, List.range(1, 10)], false], #[#[4, List.range(10, 20)], true]],
+)
+Study.report(
+  Study.caseN2(Origami.indexLeft),
+  "indexLeft",
+  [#[#[4, List.range(1, 10)], Just(5)], #[#[-4, List.range(10, 20)], Nothing]],
+)
+Study.report(
+  Study.caseN2(Origami.indexRight),
+  "indexRight",
+  [#[#[4, List.range(1, 10)], Just(5)], #[#[-4, List.range(10, 20)], Nothing]],
+)
+Study.report(
+  Study.caseN2(Origami.find),
+  "find",
+  [
+    #[#[(x) => x % 2 == 0, List.range(1, 10)], Just(2)],
+    #[#[(x) => x % 100 == 0, List.range(1, 10)], Nothing],
+  ],
+)
+Study.report(
+  Study.caseN2(Origami.findMap),
+  "findMap",
+  [#[#[(x) => x % 2 == 0 ? Just(5) : Nothing, List.range(1, 10)], Just(5)]],
+)
+Study.report(
+  Origami.maximum,
+  "maximum",
+  [#[List.range(0, 5), Just(4)], #[List.reverse(List.range(0, 5)), Just(4)]],
+)
+Study.report(
+  Origami.minimum,
+  "minimum",
+  [#[List.range(0, 5), Just(0)], #[List.reverse(List.range(0, 5)), Just(0)], #[[5], Just(5)]],
+)
+Study.report(Origami.isEmpty, "isEmpty", [#[[], true], #[List.range(0, 3), false]])
+Study.report(Origami.length, "length", [#[[], 0], #[List.range(0, 3), 3]])
+Study.report(
+  Origami.lookup("test"),
+  "lookup",
+  [
+    #[[#["xxx", []]], Nothing],
+    #[[#["xxx", []], #["test", ["yes"]]], Just(["yes"])],
+    #[[#["test", ["yes"]], #["xxx", ["no"]]], Just(["yes"])],
+  ],
+)

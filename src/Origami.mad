@@ -187,7 +187,7 @@ export minimumBy = (cmp, xs) => foldLeft(
 )
 export minimum = minimumBy(compare)
 // test whether a Foldable structure is empty
-export null = foldRight((_, _) => false, true)
+export isEmpty = foldRight((_, _) => false, true)
 export length = foldLeft((c, _) => Math.add(1, c), 0)
 lookup :: (Foldable f, Eq a) => a -> f #[a, b] -> Maybe b
 export lookup = (key, xs) => foldLeft(
