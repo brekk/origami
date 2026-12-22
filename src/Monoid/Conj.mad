@@ -1,8 +1,37 @@
-export type Conj a = Conj(a)
-derive Comparable Conj
-instance Functor Conj {
-  map = (fn, x) => where(x) {
-    Conj(y) =>
-      Conj(fn(y))
+import Fn from "Function"
+import List from "List"
+
+import { foldMap } from "@/Origami"
+
+
+
+// export type Conj a = Conj(a)
+// derive Comparable Conj
+// instance Functor Conj {
+//   map = (fn, x) => where(x) {
+//     Conj(y) =>
+//       Conj(fn(y))
+//   }
+// }
+
+export type Conj = Conj(Boolean)
+instance Semigroup Conj {
+  assoc = (x, y) => where(#[x, y]) {
+    #[Conj(a), Conj(b)] =>
+      Conj(a && b)
   }
 }
+instance Monoid Conj {
+  mappend = assoc
+
+  mconcat = List.reduce(assoc, mempty)
+
+  mempty = Conj(true)
+}
+all :: Foldable f => (a -> Boolean) -> f a -> Boolean
+export all = (f, xs) => where(foldMap((x) => Conj(f(x)), xs)) {
+  Conj(b) =>
+    b
+}
+
+// export or = any(Fn.identity)

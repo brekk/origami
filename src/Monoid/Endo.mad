@@ -1,1 +1,27 @@
-export type Additive a = Additive(a)
+import List from "List"
+
+import { foldMap } from "@/Origami"
+
+
+
+export type Endo a = Endo(a -> a)
+instance Semigroup (Endo a) {
+  assoc = (x, y) => where(#[x, y]) {
+    #[Endo(f), Endo(g)] =>
+      Endo((v) => f(g(v)))
+  }
+}
+instance Monoid (Endo a) {
+  mappend = assoc
+
+  mconcat = List.reduce(assoc, mempty)
+
+  mempty = Endo((v) => v)
+}
+surroundMap :: (Foldable f, Semigroup m) => m -> (a -> m) -> f a -> m
+export surroundMap = (d, t, xs) => where(
+  foldMap((a) => Endo((m) => assoc(d, assoc(t(a), m))), xs)
+) {
+  Endo(g) =>
+    g(d)
+}

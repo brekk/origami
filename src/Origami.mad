@@ -1,10 +1,13 @@
+import type { Comparison } from "Compare"
 import type { Either } from "Either"
 import type { Maybe } from "Maybe"
 
 import {} from "Alternative"
+import { EQ, GT, LT } from "Compare"
 import { Left, Right } from "Either"
 import Fn from "Function"
 import List from "List"
+import Math from "Math"
 import { Just, Nothing } from "Maybe"
 
 
@@ -55,10 +58,149 @@ export traverseDrop = (f, xs) => foldLeft(
   of({}),
   xs,
 )
-// Perform all of the effects in some data structure in the order
-// given by the `Foldable` instance, ignoring the final result.
-export sequenceDrop = traverseDrop(Fn.identity)
 // A version of `traverse_` with its arguments flipped.
 // This can be useful when running an action written using do notation
 forDrop :: (Foldable f, Monad m) => f a -> (a -> m b) -> m {}
 export forDrop = Fn.flip(traverseDrop)
+// Perform all of the effects in some data structure in the order
+// given by the `Foldable` instance, ignoring the final result.
+export sequenceDrop = traverseDrop(Fn.identity)
+// Combines a collection of elements using the `Alternative`'s `alt` operation.
+oneOfMap :: (Foldable f, Alternative g) => (a -> g b) -> f a -> g b
+export oneOfMap = (f, xs) => foldRight((x, acc) => alt(f(x), acc), aempty, xs)
+// fold over the transform
+export oneOf = oneOfMap(Fn.identity)
+// Fold a data structure, accumulating values in some `Monoid`,
+// combining adjacent elements using the specified separator.
+intercalate :: (Foldable f, Monoid m) => m -> f m -> m
+export intercalate = (sep, xs) => pipe(
+  foldLeft(
+    ({ acc, init }, x) => init
+      ? { init: false, acc: x }
+      : { init: false, acc: assoc(acc, assoc(sep, x)) },
+    { init: true, acc: mempty },
+  ),
+  .acc,
+)(xs)
+// `foldMap` but with each element surrounded by some fixed value.
+// there's a more specific Endo monoid version available in `src/Monoid/Endo.mad`
+
+surroundMap :: (Foldable f, Semigroup m) => m -> (a -> m) -> f a -> m
+export surroundMap = (base, transform, xs) => foldRight(
+  (a, acc) => assoc(base, assoc(transform(a), acc)),
+  base,
+  xs,
+)
+export surround = surroundMap($, Fn.identity)
+all :: Foldable f => (a -> Boolean) -> f a -> Boolean
+export all = (f, xs) => foldLeft((acc, x) => acc && f(x), true, xs)
+export and = all(Fn.identity)
+any :: Foldable f => (a -> Boolean) -> f a -> Boolean
+export any = (f, xs) => foldLeft((acc, x) => acc || f(x), false, xs)
+sum :: (Number a, Foldable f) => f a -> a
+export sum = foldLeft(Math.add, 0)
+product :: (Number a, Foldable f) => f a -> a
+export product = foldLeft(Math.multiply, 1)
+elem :: (Foldable f, Eq a) => a -> f a -> Boolean
+export elem = pipe(
+  Fn.equals,
+  any,
+)
+notElem :: (Foldable f, Eq a) => a -> f a -> Boolean
+export notElem = (a, as) => !elem(a, as)
+indexLeft :: Foldable f => Integer -> f a -> Maybe a
+export indexLeft = (idx, xs) => pipe(
+  foldLeft(
+    ({ pos, found }, a) => where(found) {
+      Just(_) =>
+        { pos, found }
+
+      Nothing =>
+        pos == idx ? { found: Just(a), pos } : { found: Nothing, pos: pos + 1 }
+    },
+    { found: Nothing, pos: 0 },
+  ),
+  .found,
+)(xs)
+indexRight :: Foldable f => Integer -> f a -> Maybe a
+export indexRight = (idx, xs) => pipe(
+  foldRight(
+    (a, { pos, found }) => where(found) {
+      Just(_) =>
+        { pos, found }
+
+      Nothing =>
+        pos == idx ? { found: Just(a), pos } : { found: Nothing, pos: pos + 1 }
+    },
+    { found: Nothing, pos: 0 },
+  ),
+  .found,
+)(xs)
+find :: Foldable f => (a -> Boolean) -> f a -> Maybe a
+export find = (p, xs) => foldLeft(
+  (found, x) => where(found) {
+    Nothing =>
+      p(x) ? Just(x) : Nothing
+
+    Just(_) =>
+      found
+  },
+  Nothing,
+  xs,
+)
+findMap :: Foldable f => (a -> Maybe b) -> f a -> Maybe b
+export findMap = (p, xs) => foldLeft(
+  (found, x) => where(found) {
+    Nothing =>
+      p(x)
+
+    Just(_) =>
+      found
+  },
+  Nothing,
+  xs,
+)
+maximumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
+export maximumBy = (cmp, xs) => foldLeft(
+  (best, y) => where(best) {
+    Nothing =>
+      Just(y)
+
+    Just(x) =>
+      Just(cmp(x, y) == GT ? x : y)
+  },
+  Nothing,
+  xs,
+)
+export maximum = maximumBy(compare)
+minimumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
+export minimumBy = (cmp, xs) => foldLeft(
+  (best, y) => where(best) {
+    Nothing =>
+      Just(y)
+
+    Just(x) =>
+      Just(cmp(x, y) == LT ? x : y)
+  },
+  Nothing,
+  xs,
+)
+export minimum = minimumBy(compare)
+// test whether a Foldable structure is empty
+export null = foldRight((_, _) => false, true)
+export length = foldLeft((c, _) => Math.add(1, c), 0)
+lookup :: (Foldable f, Eq a) => a -> f #[a, b] -> Maybe b
+export lookup = (key, xs) => foldLeft(
+  (found, pair) => where(found) {
+    Just(_) =>
+      found
+
+    Nothing =>
+      where(pair) {
+        #[k, v] =>
+          k == key ? Just(v) : Nothing
+      }
+  },
+  Nothing,
+  xs,
+)

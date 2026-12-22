@@ -5,6 +5,7 @@ import { Left, Right } from "Either"
 import List from "List"
 import { Just, Nothing } from "Maybe"
 import {} from "Monad"
+import String from "String"
 
 import Study from "study"
 
@@ -88,3 +89,22 @@ testFoldMap(
 testFoldMapMaybe("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
 testFoldMap("foldMap - Either", [#[#[show, Right(5)], "5"], #[#[show, Left(20)], ""]])
 Study.report(Origami.fold, "fold", [#[["a", "b", "c"], "abc"]])
+Study.report(
+  Origami.oneOf,
+  "oneOf",
+  [
+    #[[Just("a"), Just("b"), Just("c")], Just("a")],
+    #[[Nothing, Nothing, Just("c")], Just("c")],
+    #[[Nothing, Nothing, Nothing], Nothing],
+  ],
+)
+Study.report(
+  Study.caseN2(Origami.intercalate),
+  "intercalate",
+  [#[#[", ", ["a", "b", "c"]], "a, b, c"]],
+)
+Study.report(
+  Study.caseN3(Origami.surroundMap),
+  "surroundMap",
+  [#[#["*", String.join(" -> "), [["a", "b", "c"]]], "*a -> b -> c*"]],
+)

@@ -7,7 +7,7 @@ import {} from "@/Origami"
 
 
 
-// foldRight can be swapped out for foldRightMaybe
+// foldRight can be swapped out for foldRightMaybet 
 // and it will work. As is, it can't find the instance?
 showMaybe :: Foldable f => String -> b -> f a -> b
 showMaybe = (k, x) => pipe(
