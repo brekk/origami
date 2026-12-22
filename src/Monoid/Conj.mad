@@ -1,1 +1,8 @@
-export type Additive a = Additive(a)
+export type Conj a = Conj(a)
+derive Comparable Conj
+instance Functor Conj {
+  map = (fn, x) => where(x) {
+    Conj(y) =>
+      Conj(fn(y))
+  }
+}

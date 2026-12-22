@@ -1,0 +1,32 @@
+import type { Maybe } from "Maybe"
+
+import { Just, Nothing } from "Maybe"
+
+import {} from "@/Origami"
+
+
+
+instance Foldable Maybe {
+  foldLeft = (fn, z, mb) => where(mb) {
+    Nothing =>
+      z
+
+    Just(x) =>
+      fn(z, x)
+  }
+
+  foldRight = (fn, z, mb) => where(mb) {
+    Nothing =>
+      z
+
+    Just(x) =>
+      fn(x, z)
+  }
+}
+export foldMap = (fn, m) => where(m) {
+  Nothing =>
+    mempty
+
+  Just(x) =>
+    fn(x)
+}

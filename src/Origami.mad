@@ -1,9 +1,21 @@
+import {} from "Monad"
+
+
+
+// Based on
+// https://github.com/purescript/purescript-foldable-traversable
+
 interface Foldable f {
-  foldl :: (b -> a -> b) -> b -> f a -> b
+  foldLeft :: (b -> a -> b) -> b -> f a -> b
 
-  foldr :: (a -> b -> b) -> b -> f a -> b
+  foldRight :: (a -> b -> b) -> b -> f a -> b
 }
+// foldMap :: (a -> m) -> f a -> m
+// we're not currently defining our instance with `foldMap` as an instance definition
+// but instead something derived
 foldMap :: (Foldable f, Monoid m) => (a -> m) -> f a -> m
-export foldMap = (fold, foldable) => foldr((x, acc) => mappend(fold(x), acc), mempty, foldable)
-
-// export type FoldableMonoid = Additive | Multiplicative | Conj | Disj | First | Last | Dual | Endo
+export foldMap = (_fold, foldable) => foldRight(
+  (x, acc) => mappend(_fold(x), acc),
+  mempty,
+  foldable,
+)

@@ -1,0 +1,26 @@
+import type { Either } from "Either"
+
+import { Left, Right } from "Either"
+
+import Origami from "@/Origami"
+
+
+
+instance Foldable (Either a) {
+  foldLeft = (fn, z, mb) => where(mb) {
+    Left(_) =>
+      z
+
+    Right(y) =>
+      fn(z, y)
+  }
+
+  foldRight = (fn, z, mb) => where(mb) {
+    Left(_) =>
+      z
+
+    Right(y) =>
+      fn(y, z)
+  }
+}
+export foldMap = Origami.foldMap

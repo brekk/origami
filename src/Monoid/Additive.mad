@@ -3,6 +3,8 @@ import type { Comparison } from "Compare"
 import { EQ, GT, LT } from "Compare"
 import List from "List"
 
+import {} from "@/Origami"
+
 
 
 type Additive a = AddZero | Additive(a)
@@ -108,3 +110,20 @@ instance Functor Additive {
 }
 // create :: (Number a, Eq a) => a -> Additive a
 export create = (v) => v == 0 ? AddZero : Additive(v)
+instance Foldable Additive {
+  foldLeft = (fn, z, a) => where(a) {
+    Additive(x) =>
+      fn(z, x)
+
+    AddZero =>
+      z
+  }
+
+  foldRight = (fn, z, a) => where(a) {
+    Additive(x) =>
+      fn(x, z)
+
+    AddZero =>
+      z
+  }
+}

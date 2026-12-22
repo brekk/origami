@@ -1,0 +1,12 @@
+import List from "List"
+
+import Origami from "@/Origami"
+
+
+
+instance Foldable List {
+  foldLeft = List.reduce
+
+  foldRight = List.reduceRight
+}
+export foldMap = Origami.foldMap

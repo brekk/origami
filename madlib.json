@@ -4,5 +4,12 @@
   "main": "src/Main.mad",
   "importAliases": {
     ".": "src"
-  }
+  },
+  "dependencies": [
+    {
+      "minVersion": "0.2.2",
+      "url": "https://github.com/brekk/study/archive/refs/tags/v0.2.2.zip",
+      "description": "Study"
+    }
+  ]
 }

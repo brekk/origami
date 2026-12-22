@@ -1,0 +1,75 @@
+import type { Maybe } from "Maybe"
+
+import Either from "Either"
+import List from "List"
+import { Just, Nothing } from "Maybe"
+import {} from "Monad"
+
+import Study from "study"
+
+import _Either from "@/Either"
+import _List from "@/List"
+import _Maybe from "@/Maybe"
+import Origami from "@/Origami"
+
+
+
+subR = (x, acc) => x - acc
+subL = (acc, x) => acc - x
+cons = (x, acc) => [x, ...acc]
+snoc = (acc, x) => [x, ...acc]
+testFoldRight = Study.report(Study.caseN3(foldRight))
+testFoldLeft = Study.report(Study.caseN3(foldLeft))
+testFoldMapList = Study.report(Study.caseN2(_List.foldMap))
+testFoldMapMaybe = Study.report(Study.caseN2(_Maybe.foldMap))
+testFoldRight(
+  "foldRight - List",
+  [
+    // 1 - (2 - (3 - 0))
+    #[#[subR, 0, [1, 2, 3]], 2],
+    #[#[subR, 7, []], 7],
+  ],
+)
+testFoldRight(
+  "foldRight - Either",
+  [#[#[subR, 0, Either.Right(4)], 4], #[#[subR, 7, Either.Left(10)], 7]],
+)
+testFoldLeft(
+  "foldLeft - List",
+  [
+    // ((0 - 1) - 2) - 3
+    #[#[subL, 0, [1, 2, 3]], -6],
+    #[#[subL, 7, []], 7],
+  ],
+)
+testFoldLeft(
+  "foldLeft - Either",
+  [
+    #[#[subL, 0, Either.Right(10)], -10],
+    #[#[subL, 4, Either.Right(10)], -6],
+    #[#[subL, 7, Either.Left(10)], 7],
+  ],
+)
+testFoldRight(
+  "foldRight - cons rebuilds the list",
+  [#[#[cons, [], [1, 2, 3]], [1, 2, 3]], #[#[cons, [], []], []]],
+)
+testFoldLeft("foldLeft - snoc reverses the list", [#[#[snoc, [], [1, 2, 3]], [3, 2, 1]]])
+testFoldRight("foldRight - Maybe", [#[#[subR, 10, Just(3)], -7], #[#[subR, 10, Nothing], 10]])
+testFoldLeft("foldLeft - Maybe", [#[#[subL, 10, Just(3)], 7], #[#[subL, 10, Nothing], 10]])
+testFoldMapList(
+  "foldMap - String monoid over List",
+  [#[#[show, [1, 2, 3]], "123"], #[#[show, []], ""]],
+)
+testFoldMapList(
+  "foldMap - List monoid keeps order",
+  [#[#[(x) => [x, x], [1, 2, 3]], [1, 1, 2, 2, 3, 3]]],
+)
+testFoldMapMaybe("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
+Study.report(
+  Study.caseN2(Origami.foldMap),
+  "foldMap - Either",
+  [#[#[show, Either.Right(5)], "5"], #[#[show, Either.Left(20)], ""]],
+)
+
+// Study.report(Origami.fold, "fold", [#[[5], 5]])
