@@ -89,6 +89,7 @@ testFoldMap(
 testFoldMapMaybe("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
 testFoldMap("foldMap - Either", [#[#[show, Right(5)], "5"], #[#[show, Left(20)], ""]])
 Study.report(Origami.fold, "fold", [#[["a", "b", "c"], "abc"]])
+Study.report(Origami.fold, "fold - List", [#[[[1], [2], [3]], [1, 2, 3]]])
 Study.report(
   Origami.oneOf,
   "oneOf",
@@ -112,6 +113,11 @@ Study.report(Study.caseN2(Origami.surround), "surround", [#[#["*", ["a", "b", "c
 Study.report(Study.caseN2(Origami.all), "all", [#[#[(x) => x % 2 == 0, List.range(0, 10)], false]])
 Study.report(Study.caseN2(Origami.any), "any", [#[#[(x) => x % 2 == 0, List.range(0, 10)], true]])
 Study.report(Origami.and, "and", [#[[true, true, true], true], #[[false, true, true], false]])
+Study.report(
+  Origami.or,
+  "or",
+  [#[[true, true, true], true], #[[false, true, true], true], #[[false, false], false]],
+)
 Study.report(Origami.sum, "sum", [#[List.range(0, 10), 45]])
 Study.report(Origami.product, "product", [#[List.range(1, 10), 362880]])
 Study.report(
