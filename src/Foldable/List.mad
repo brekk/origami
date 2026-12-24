@@ -9,4 +9,6 @@ instance Foldable List {
 
   foldRight = List.reduceRight
 }
-export foldMap = Origami.foldMap
+instance Monoid m => FoldableMap m List {
+  foldMap = Origami.foldMapDefault
+}

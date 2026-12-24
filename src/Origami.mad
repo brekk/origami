@@ -22,18 +22,16 @@ interface Foldable f {
   foldRight :: (a -> b -> b) -> b -> f a -> b
 }
 // */
-/*
+// /*
 // ideally we could use this, but currently it seems like I cannot get `foldMap` to be happy with List as a Monoid
-interface Monoid m => Foldable f {
-  foldLeft :: (b -> a -> b) -> b -> f a -> b
+interface Monoid m => FoldableMap m f {
   foldMap :: (a -> m) -> f a -> m
-  foldRight :: (a -> b -> b) -> b -> f a -> b
 }
-*/
+// */
 
 // folds a structure by accumulating values in a `Monoid` 
-foldMap :: (Foldable f, Monoid m) => (a -> m) -> f a -> m
-export foldMap = (_fold, foldable) => foldRight(
+foldMapDefault :: (Foldable f, Monoid m, FoldableMap m f) => (a -> m) -> f a -> m
+export foldMapDefault = (_fold, foldable) => foldRight(
   (x, acc) => pipe(
     _fold,
     mappend($, acc),
@@ -42,8 +40,8 @@ export foldMap = (_fold, foldable) => foldRight(
   foldable,
 )
 // Fold a data structure, accumulating values in some `Monoid`
-fold :: (Foldable f, Monoid m) => f m -> m
-export fold = foldMap(Fn.identity)
+foldDefault :: (Foldable f, Monoid m, FoldableMap m f) => f m -> m
+export foldDefault = foldMapDefault(Fn.identity)
 // Similar to 'foldLeft', but the result is encapsulated in a monad.
 foldM :: (Foldable f, Monad m) => (b -> a -> m b) -> b -> f a -> m b
 export foldM = (f, base, xs) => foldLeft((acc, a) => chain(f($, a), acc), of(base), xs)
@@ -69,7 +67,7 @@ export oneOfMap = (f, xs) => foldRight((x, acc) => alt(f(x), acc), aempty, xs)
 export oneOf = oneOfMap(Fn.identity)
 // Fold a data structure, accumulating values in some `Monoid`,
 // combining adjacent elements using the specified separator.
-intercalate :: (Foldable f, Monoid m) => m -> f m -> m
+intercalate :: (Foldable f, Monoid m, FoldableMap m f) => m -> f m -> m
 export intercalate = (sep, xs) => pipe(
   foldLeft(
     ({ acc, init }, x) => init
@@ -81,14 +79,14 @@ export intercalate = (sep, xs) => pipe(
 )(xs)
 // `foldMap` but with each element surrounded by some fixed value.
 // there's a more specific Endo monoid version available in `src/Monoid/Endo.mad`
-surroundMap :: (Foldable f, Semigroup m) => m -> (a -> m) -> f a -> m
+surroundMap :: (FoldableMap m f, Foldable f, Semigroup m) => m -> (a -> m) -> f a -> m
 export surroundMap = (base, transform, xs) => foldRight(
   (a, acc) => assoc(base, assoc(transform(a), acc)),
   base,
   xs,
 )
 // `fold` but with each element surrounded by some fixed value.
-surround :: (Foldable f, Semigroup m) => m -> f a -> m
+surround :: (FoldableMap m f, Foldable f, Semigroup m) => m -> f a -> m
 export surround = surroundMap($, Fn.identity)
 // `all f` is the same as `pipe(map f, and)`; map a function over the structure,
 // and then get the conjunction of the results.

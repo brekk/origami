@@ -26,8 +26,7 @@ safeSub :: Integer -> Integer -> Either Integer Integer
 safeSub = (acc, x) => x < 0 ? Left(x) : Right(acc - x)
 testFoldRight = Study.report(Study.caseN3(foldRight))
 testFoldLeft = Study.report(Study.caseN3(foldLeft))
-testFoldMap = Study.report(Study.caseN2(Origami.foldMap))
-testFoldMapMaybe = Study.report(Study.caseN2(_Maybe.foldMap))
+testFoldMap = Study.report(Study.caseN2(foldMap))
 testTraverseDrop = Study.report(Study.caseN2(Origami.traverseDrop))
 testForDrop = Study.report(Study.caseN2(Origami.forDrop))
 testFoldM = Study.report(Study.caseN3(Origami.foldM))
@@ -86,10 +85,10 @@ testFoldMap(
   "foldMap - List monoid keeps order",
   [#[#[(x) => [x, x], [1, 2, 3]], [1, 1, 2, 2, 3, 3]]],
 )
-testFoldMapMaybe("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
+testFoldMap("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
 testFoldMap("foldMap - Either", [#[#[show, Right(5)], "5"], #[#[show, Left(20)], ""]])
-Study.report(Origami.fold, "fold", [#[["a", "b", "c"], "abc"]])
-Study.report(Origami.fold, "fold - List", [#[[[1], [2], [3]], [1, 2, 3]]])
+Study.report(Origami.foldDefault, "fold", [#[["a", "b", "c"], "abc"]])
+Study.report(Origami.foldDefault, "fold - List", [#[[[1], [2], [3]], [1, 2, 3]]])
 Study.report(
   Origami.oneOf,
   "oneOf",

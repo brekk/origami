@@ -23,4 +23,6 @@ instance Foldable (Either a) {
       fn(y, z)
   }
 }
-export foldMap = Origami.foldMap
+instance Monoid m => FoldableMap m (Either a) {
+  foldMap = Origami.foldMapDefault
+}

@@ -27,10 +27,12 @@ instance Foldable Maybe {
 
   foldRight = foldRightMaybe
 }
-export foldMap = (fn, m) => where(m) {
-  Nothing =>
-    mempty
+instance Monoid m => FoldableMap m Maybe {
+  foldMap = (fn, m) => where(m) {
+    Nothing =>
+      mempty
 
-  Just(x) =>
-    fn(x)
+    Just(x) =>
+      fn(x)
+  }
 }
