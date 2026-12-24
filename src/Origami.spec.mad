@@ -9,9 +9,9 @@ import String from "String"
 
 import Study from "study"
 
-import _Either from "@/Either"
-import _List from "@/List"
-import _Maybe from "@/Maybe"
+import {} from "@/Foldable/Either"
+import {} from "@/Foldable/List"
+import _Maybe from "@/Foldable/Maybe"
 import Origami from "@/Origami"
 
 

@@ -1,0 +1,21 @@
+import {} from "Applicative"
+import Fn from "Function"
+import {} from "Monad"
+
+import {} from "@/Foldable/List"
+import {} from "@/Origami"
+import {} from "@/Traversable"
+
+
+
+traverseList :: (Foldable m, Functor m, Applicative m) => (a -> m b) -> List a -> m (List b)
+export traverseList = (fn, xs) => foldRight(
+  (x, acc) => ap(map((y, ys) => [y, ...ys], fn(x)), acc),
+  pure([]),
+  xs,
+)
+instance Traversable List List {
+  sequence = traverse(Fn.identity)
+
+  traverse = traverseList
+}

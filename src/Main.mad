@@ -2,7 +2,7 @@ import IO from "IO"
 import List from "List"
 import { Just, Nothing } from "Maybe"
 
-import { foldRightMaybe } from "@/Maybe"
+import { foldRightMaybe } from "@/Foldable/Maybe"
 import {} from "@/Origami"
 
 

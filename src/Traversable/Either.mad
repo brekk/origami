@@ -1,0 +1,29 @@
+import type { Either } from "Either"
+
+import {} from "Applicative"
+import { Left, Right } from "Either"
+import {} from "Monad"
+
+import {} from "@/Foldable/Either"
+import {} from "@/Origami"
+import {} from "@/Traversable"
+
+
+
+instance Traversable (Either a) (Either a) {
+  sequence = where {
+    Left(x) =>
+      pure(Left(x))
+
+    Right(x) =>
+      map(Right, x)
+  }
+
+  traverse = (fn, x) => where(x) {
+    Right(y) =>
+      map(Right, fn(y))
+
+    Left(e) =>
+      pure(Left(e))
+  }
+}

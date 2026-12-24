@@ -1,0 +1,29 @@
+import type { Maybe } from "Maybe"
+
+import {} from "Applicative"
+import { Just, Nothing } from "Maybe"
+import {} from "Monad"
+
+import {} from "@/Foldable/Maybe"
+import {} from "@/Origami"
+import {} from "@/Traversable"
+
+
+
+instance Traversable Maybe Maybe {
+  sequence = where {
+    Nothing =>
+      pure(Nothing)
+
+    Just(y) =>
+      map(Just, y)
+  }
+
+  traverse = (fn, x) => where(x) {
+    Just(y) =>
+      map(Just, fn(y))
+
+    Nothing =>
+      Nothing
+  }
+}

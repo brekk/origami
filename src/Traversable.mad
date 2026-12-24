@@ -1,0 +1,56 @@
+// import type { Accumulated } from "@/Accumulate"
+
+import Fn from "Function"
+import {} from "List"
+
+import Acc from "@/Accumulate"
+import {} from "@/Origami"
+
+
+
+interface (Applicative m,
+Functor ff,
+Foldable ff) => Traversable m ff {
+  sequence :: ff (m a) -> m (ff a)
+
+  traverse :: (a -> m b) -> ff a -> m (ff b)
+}
+traverseDefault :: (Traversable m ff, Applicative m) => (a -> m b) -> ff a -> m (ff b)
+export traverseDefault = (fn, ta) => sequence(map(fn, ta))
+sequenceDefault :: (Traversable m ff, Applicative m) => ff (m a) -> m (ff a)
+export sequenceDefault = traverse(Fn.identity)
+// called `for` in PureScript
+traverseEach :: (Applicative m, Traversable m ff) => ff a -> (a -> m b) -> m (ff b)
+export traverseEach = Fn.flip(traverse)
+accumulateWith = (con, struct, f, s0, xs) => con(traverse((a) => struct((s) => f(s, a)), xs), s0)
+// Fold a data structure from the left, keeping all intermediate results
+// instead of only the final result.
+// `mapAccumLeft` allows the type of accumulator to differ
+// from the element type of the final data structure.
+export mapAccumLeft = accumulateWith(Acc.stateL, Acc.StateL)
+export mapAccumRight = accumulateWith(Acc.stateR, Acc.StateR)
+// same operation, different ordering
+_scanStepWithOrder :: Boolean -> (a -> a -> a) -> b -> a -> m b
+export _scanStepWithOrder = (rightwards, f, b, a) => {
+  c = rightwards ? f(a, b) : f(b, a)
+  return Acc.agg(c, c)
+}
+_stepLeft :: (a -> a -> a) -> b -> a -> m b
+_stepLeft = _scanStepWithOrder(false)
+// Fold a data structure from the left, keeping all intermediate results
+// instead of only the final result. Note that the initial value does not
+// appear in the result.
+// scanLeft :: Traversable f f => (b -> a -> b) -> b -> f a -> f b
+export scanLeft = (f, b0, xs) => pipe(
+  mapAccumLeft(_stepLeft(f), b0),
+  Acc.value,
+)(xs)
+_stepRight :: (a -> a -> a) -> b -> a -> m b
+_stepRight = _scanStepWithOrder(true)
+// Fold a data structure from the right, keeping all intermediate results
+// instead of only the final result. Note that the initial value does not
+// appear in the result
+export scanRight = (f, b0, xs) => pipe(
+  mapAccumRight(_stepRight(f), b0),
+  Acc.value,
+)(xs)

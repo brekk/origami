@@ -1,0 +1,80 @@
+import {} from "Applicative"
+import {} from "Functor"
+
+
+
+export type Accumulated s val = Accumulated(s, val)
+export agg = Accumulated
+value :: Accumulated s a -> a
+export value = where {
+  Accumulated(_, a) =>
+    a
+}
+accum :: Accumulated s a -> s
+export accum = where {
+  Accumulated(s, _) =>
+    s
+}
+export type StateL s a = StateL(s -> Accumulated s a)
+stateL :: StateL s a -> s -> Accumulated s a
+export stateL = (st, s) => where(st) {
+  StateL(fn) =>
+    fn(s)
+}
+instance Functor (StateL s) {
+  map = (f, k) => StateL(
+    pipe(
+      stateL(k),
+      where {
+        Accumulated(t, a) =>
+          agg(t, f(a))
+      },
+    ),
+  )
+}
+instance Applicative (StateL s) {
+  ap = (f, x) => StateL(
+    (s) => pipe(
+      stateL(f),
+      where {
+        Accumulated(s1, f2) =>
+          where(stateL(x, s1)) {
+            Accumulated(s2, x2) =>
+              agg(s2, f2(x2))
+          }
+      },
+    )(s),
+  )
+
+  pure = (a) => StateL(agg($, a))
+}
+export type StateR s a = StateR(s -> Accumulated s a)
+stateR :: StateR s a -> s -> Accumulated s a
+export stateR = (st, s) => where(st) {
+  StateR(fn) =>
+    fn(s)
+}
+instance Functor (StateR s) {
+  map = (f, k) => StateR(
+    pipe(
+      stateR(k),
+      where {
+        Accumulated(t, a) =>
+          agg(t, f(a))
+      },
+    ),
+  )
+}
+instance Applicative (StateR s) {
+  ap = (f, x) => StateR(
+    (s) => where(stateR(x, s)) {
+      Accumulated(s1, x2) =>
+        where(stateR(f, s1)) {
+          Accumulated(s2, f2) =>
+            agg(s2, f2(x2))
+        }
+    },
+  )
+
+  pure = (a) => StateR(agg($, a))
+}
