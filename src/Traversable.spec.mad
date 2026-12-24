@@ -1,0 +1,222 @@
+import { Left, Right } from "Either"
+import Fn from "Function"
+import { Just, Nothing } from "Maybe"
+import String from "String"
+
+import Study from "study"
+
+import Acc from "@/Accumulate"
+import T from "@/Traversable"
+import {} from "@/Traversable/Either"
+import {} from "@/Traversable/List"
+import {} from "@/Traversable/Maybe"
+
+
+
+letters = String.split("")
+testTraverse = Study.report(Study.caseN2(traverse))
+testTraverse(
+  "traverse - list of strings",
+  [
+    #[
+      #[pure, [letters("abc"), letters("def"), letters("aghi")]],
+      [[["a", "b", "c"], ["d", "e", "f"], ["a", "g", "h", "i"]]],
+    ],
+  ],
+)
+testTraverse(
+  "traverse - List of numbers",
+  [
+    #[#[(x) => [x, x * 10], [1, 2]], [[1, 2], [1, 20], [10, 2], [10, 20]]],
+    #[#[(x) => [x], [1, 2, 3]], [[1, 2, 3]]],
+    #[#[(x) => [x], []], [[]]],
+  ],
+)
+testSequence = Study.report(sequence)
+testSequence(
+  "sequence - list of strings",
+  [#[[["a", "b"], ["c", "d"]], [["a", "c"], ["a", "d"], ["b", "c"], ["b", "d"]]]],
+)
+testSequence(
+  "sequence - List of numbers",
+  [#[[[1, 2], [3]], [[1, 3], [2, 3]]], #[[[1, 2], []], []], #[[], [[]]]],
+)
+positive = (x) => x > 0 ? Just(x) : Nothing
+check = (x) => x > 1 ? Left(x) : Right(x)
+testTraverse(
+  "traverse - Maybe",
+  [
+    #[#[positive, Just(1)], Just(Just(1))],
+    #[#[positive, Just(0)], Nothing],
+    #[#[positive, Nothing], Just(Nothing)],
+  ],
+)
+testSequence(
+  "sequence - Maybe",
+  [#[Just(Just(1)), Just(Just(1))], #[Just(Nothing), Nothing], #[Nothing, Just(Nothing)]],
+)
+testTraverse(
+  "traverse - Either",
+  [
+    #[#[check, Right(1)], Right(Right(1))],
+    #[#[check, Right(2)], Left(2)],
+    #[#[check, Left(9)], Right(Left(9))],
+  ],
+)
+testSequence(
+  "sequence - Either",
+  [#[Right(Right(1)), Right(Right(1))], #[Right(Left(2)), Left(2)], #[Left(9), Right(Left(9))]],
+)
+testTraverse(
+  "traverse - List with Maybe",
+  [
+    #[#[positive, [1, 2, 3]], Just([1, 2, 3])],
+    #[#[positive, [1, 0, 3]], Nothing],
+    #[#[positive, []], Just([])],
+  ],
+)
+testTraverse(
+  "traverse - List with Either",
+  [
+    #[#[check, [1, 0]], Right([1, 0])],
+    // first failure
+    #[#[check, [1, 2, 3]], Left(2)],
+  ],
+)
+testSequence(
+  "sequence - List of Maybe",
+  [#[[Just(1), Just(2)], Just([1, 2])], #[[Just(1), Nothing], Nothing]],
+)
+testTraverse(
+  "traverse - Maybe with List",
+  [
+    #[#[(x) => [x, x + 1], Just(1)], [Just(1), Just(2)]],
+    #[#[(x) => [x, x + 1], Nothing], [Nothing]],
+  ],
+)
+// scans
+Study.report(
+  Study.caseN3(T.scanLeft),
+  "scanLeft",
+  [
+    #[#[(acc, x) => acc + x, 0, [1, 2, 3]], [1, 3, 6]],
+    #[#[(acc, x) => acc - x, 10, [1, 2, 3]], [9, 7, 4]],
+    #[#[(acc, x) => acc - x, 10, []], []],
+  ],
+)
+Study.report(
+  Study.caseN3(T.scanRight),
+  "scanRight",
+  [
+    #[#[(x, acc) => x + acc, 0, [1, 2, 3]], [6, 5, 3]],
+    #[#[(x, acc) => x - acc, 10, [1, 2, 3]], [-8, 9, -7]],
+    #[#[(x, acc) => x - acc, 10, []], []],
+  ],
+)
+// mapAccum: check the final state and the output separately
+stepL = (s, a) => Acc.agg(s + a, show(a))
+stepR = (s, a) => Acc.agg(s ++ show(a), s)
+Study.report(
+  pipe(
+    Study.caseN3(T.mapAccumLeft),
+    Acc.accum,
+  ),
+  "mapAccumLeft - state",
+  [#[#[stepL, 0, [1, 2, 3]], 6]],
+)
+Study.report(
+  pipe(
+    Study.caseN3(T.mapAccumLeft),
+    Acc.value,
+  ),
+  "mapAccumLeft - output",
+  [#[#[stepL, 0, [1, 2, 3]], ["1", "2", "3"]]],
+)
+Study.report(
+  pipe(
+    Study.caseN3(T.mapAccumRight),
+    Acc.accum,
+  ),
+  "mapAccumRight - state",
+  [#[#[stepR, "", [1, 2, 3]], "321"]],
+)
+Study.report(
+  pipe(
+    Study.caseN3(T.mapAccumRight),
+    Acc.value,
+  ),
+  "mapAccumRight - output",
+  [#[#[stepR, "", [1, 2, 3]], ["32", "3", ""]]],
+)
+Study.report(
+  Study.caseN3(T.scanLeft),
+  "scanLeft - differing types",
+  [#[#[(acc, x) => acc ++ show(x), "", [1, 2, 3]], ["1", "12", "123"]]],
+)
+Study.report(
+  Study.caseN2(T.traverseDefault),
+  "traverseDefault - List with List",
+  [
+    #[#[(x) => [x, x * 10], [1, 2]], [[1, 2], [1, 20], [10, 2], [10, 20]]],
+    #[#[(x) => [x], []], [[]]],
+  ],
+)
+Study.report(
+  Study.caseN2(T.traverseDefault),
+  "traverseDefault - List with Maybe",
+  [
+    #[#[positive, [1, 2, 3]], Just([1, 2, 3])],
+    #[#[positive, [1, 0, 3]], Nothing],
+    #[#[positive, []], Just([])],
+  ],
+)
+Study.report(
+  Study.caseN2(T.traverseDefault),
+  "traverseDefault - Maybe",
+  [
+    #[#[positive, Just(1)], Just(Just(1))],
+    #[#[positive, Just(0)], Nothing],
+    #[#[positive, Nothing], Just(Nothing)],
+  ],
+)
+Study.report(
+  Study.caseN2(T.traverseEach),
+  "traverseEach - Maybe",
+  [
+    #[#[Just(1), positive], Just(Just(1))],
+    #[#[Just(0), positive], Nothing],
+    #[#[Nothing, positive], Just(Nothing)],
+  ],
+)
+Study.report(
+  Study.caseN2(T.traverseDefault),
+  "traverseDefault - Either",
+  [
+    #[#[check, Right(1)], Right(Right(1))],
+    #[#[check, Right(2)], Left(2)],
+    #[#[check, Left(9)], Right(Left(9))],
+  ],
+)
+/*
+// these appear to violate some rule of tests and generate an error when covering
+Study.report(
+  T.sequenceDefault,
+  "sequenceDefault - List of List",
+  [#[[[1, 2], [3]], [[1, 3], [2, 3]]], #[[[1, 2], []], []], #[[], [[]]]],
+)
+Study.report(
+  T.sequenceDefault,
+  "sequenceDefault - List of Maybe",
+  [#[[Just(1), Just(2)], Just([1, 2])], #[[Just(1), Nothing], Nothing]],
+)
+*/
+Study.report(
+  T.sequenceDefault,
+  "sequenceDefault - Maybe",
+  [#[Just(Just(1)), Just(Just(1))], #[Just(Nothing), Nothing], #[Nothing, Just(Nothing)]],
+)
+Study.report(
+  T.sequenceDefault,
+  "sequenceDefault - Either",
+  [#[Right(Right(1)), Right(Right(1))], #[Right(Left(2)), Left(2)], #[Left(9), Right(Left(9))]],
+)

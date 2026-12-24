@@ -10,7 +10,7 @@ import {} from "@/Traversable"
 
 
 
-instance Traversable (Either a) (Either a) {
+instance Applicative m => Traversable m (Either a) {
   sequence = where {
     Left(x) =>
       pure(Left(x))

@@ -1,5 +1,7 @@
 // import type { Accumulated } from "@/Accumulate"
 
+import type { StateL, StateR } from "@/Accumulate"
+
 import Fn from "Function"
 import {} from "List"
 
@@ -30,13 +32,11 @@ accumulateWith = (con, struct, f, s0, xs) => con(traverse((a) => struct((s) => f
 export mapAccumLeft = accumulateWith(Acc.stateL, Acc.StateL)
 export mapAccumRight = accumulateWith(Acc.stateR, Acc.StateR)
 // same operation, different ordering
-_scanStepWithOrder :: Boolean -> (a -> a -> a) -> b -> a -> m b
-export _scanStepWithOrder = (rightwards, f, b, a) => {
-  c = rightwards ? f(a, b) : f(b, a)
+// _stepLeft :: (a -> a -> a) -> b -> a -> m b
+_stepLeft = (f, b, a) => {
+  c = f(b, a)
   return Acc.agg(c, c)
 }
-_stepLeft :: (a -> a -> a) -> b -> a -> m b
-_stepLeft = _scanStepWithOrder(false)
 // Fold a data structure from the left, keeping all intermediate results
 // instead of only the final result. Note that the initial value does not
 // appear in the result.
@@ -45,8 +45,11 @@ export scanLeft = (f, b0, xs) => pipe(
   mapAccumLeft(_stepLeft(f), b0),
   Acc.value,
 )(xs)
-_stepRight :: (a -> a -> a) -> b -> a -> m b
-_stepRight = _scanStepWithOrder(true)
+// _stepRight :: (a -> a -> a) -> b -> a -> m b
+_stepRight = (f, b, a) => {
+  c = f(a, b)
+  return Acc.agg(c, c)
+}
 // Fold a data structure from the right, keeping all intermediate results
 // instead of only the final result. Note that the initial value does not
 // appear in the result

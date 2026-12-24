@@ -10,7 +10,7 @@ import {} from "@/Traversable"
 
 
 
-instance Traversable Maybe Maybe {
+instance Applicative m => Traversable m Maybe {
   sequence = where {
     Nothing =>
       pure(Nothing)
@@ -24,6 +24,6 @@ instance Traversable Maybe Maybe {
       map(Just, fn(y))
 
     Nothing =>
-      Nothing
+      pure(Nothing)
   }
 }
