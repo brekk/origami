@@ -1,6 +1,6 @@
 import List from "List"
 
-import Origami from "@/Origami"
+import Foldable from "@/Foldable"
 
 
 
@@ -10,5 +10,5 @@ instance Foldable List {
   foldRight = List.reduceRight
 }
 instance Monoid m => FoldableMap m List {
-  foldMap = Origami.foldMapDefault
+  foldMap = Foldable.foldMapDefault
 }

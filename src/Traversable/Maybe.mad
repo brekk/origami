@@ -4,8 +4,8 @@ import {} from "Applicative"
 import { Just, Nothing } from "Maybe"
 import {} from "Monad"
 
+import {} from "@/Foldable"
 import {} from "@/Foldable/Maybe"
-import {} from "@/Origami"
 import {} from "@/Traversable"
 
 

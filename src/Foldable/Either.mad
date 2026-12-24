@@ -2,7 +2,7 @@ import type { Either } from "Either"
 
 import { Left, Right } from "Either"
 
-import Origami from "@/Origami"
+import Foldable from "@/Foldable"
 
 
 
@@ -24,5 +24,5 @@ instance Foldable (Either a) {
   }
 }
 instance Monoid m => FoldableMap m (Either a) {
-  foldMap = Origami.foldMapDefault
+  foldMap = Foldable.foldMapDefault
 }

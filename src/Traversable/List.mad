@@ -2,8 +2,8 @@ import {} from "Applicative"
 import Fn from "Function"
 import {} from "Monad"
 
+import {} from "@/Foldable"
 import {} from "@/Foldable/List"
-import {} from "@/Origami"
 import {} from "@/Traversable"
 
 

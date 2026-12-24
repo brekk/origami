@@ -3,7 +3,7 @@ import type { Comparison } from "Compare"
 import { EQ, GT, LT } from "Compare"
 import List from "List"
 
-import {} from "@/Origami"
+import {} from "@/Foldable"
 
 
 

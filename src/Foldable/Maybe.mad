@@ -2,7 +2,7 @@ import type { Maybe } from "Maybe"
 
 import { Just, Nothing } from "Maybe"
 
-import {} from "@/Origami"
+import {} from "@/Foldable"
 
 
 
