@@ -1,0 +1,47 @@
+import {} from "@/Either"
+import FF from "@/Foldable"
+import {} from "@/List"
+import {} from "@/Maybe"
+import TT from "@/Traversable"
+
+
+
+// Traversable
+export traverseDefault = TT.traverseDefault
+export sequenceDefault = TT.sequenceDefault
+export traverseEach = TT.traverseEach
+export mapAccumLeft = TT.mapAccumLeft
+export mapAccumRight = TT.mapAccumRight
+export scanLeft = TT.scanLeft
+export scanRight = TT.scanRight
+// Foldable
+export all = FF.all
+export and = FF.and
+export any = FF.any
+export elem = FF.elem
+export find = FF.find
+export findMap = FF.findMap
+export foldDefault = FF.foldDefault
+export foldM = FF.foldM
+export foldMapDefault = FF.foldMapDefault
+export forDrop = FF.forDrop
+export indexLeft = FF.indexLeft
+export indexRight = FF.indexRight
+export intercalate = FF.intercalate
+export isEmpty = FF.isEmpty
+export length = FF.length
+export lookup = FF.lookup
+export maximum = FF.maximum
+export maximumBy = FF.maximumBy
+export minimum = FF.minimum
+export minimumBy = FF.minimumBy
+export notElem = FF.notElem
+export oneOf = FF.oneOf
+export oneOfMap = FF.oneOfMap
+export or = FF.or
+export product = FF.product
+export sequenceDrop = FF.sequenceDrop
+export sum = FF.sum
+export surround = FF.surround
+export surroundMap = FF.surroundMap
+export traverseDrop = FF.traverseDrop

@@ -3,12 +3,10 @@ import List from "List"
 import { Just, Nothing } from "Maybe"
 
 import {} from "@/Foldable"
-import { foldRightMaybe } from "@/Foldable/Maybe"
+import {} from "@/Maybe"
 
 
 
-// foldRight can be swapped out for foldRightMaybet 
-// and it will work. As is, it can't find the instance?
 showMaybe :: Foldable f => String -> b -> f a -> b
 showMaybe = (k, x) => pipe(
   foldRight(IO.pTrace(k)),

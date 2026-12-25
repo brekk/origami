@@ -1,5 +1,4 @@
 import { Left, Right } from "Either"
-import Fn from "Function"
 import { Just, Nothing } from "Maybe"
 import String from "String"
 

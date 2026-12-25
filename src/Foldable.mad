@@ -21,14 +21,10 @@ interface Foldable f {
 
   foldRight :: (a -> b -> b) -> b -> f a -> b
 }
-// */
-// /*
-// ideally we could use this, but currently it seems like I cannot get `foldMap` to be happy with List as a Monoid
+// `FoldableMap` represents data structures which fold over a Monoid
 interface Monoid m => FoldableMap m f {
   foldMap :: (a -> m) -> f a -> m
 }
-// */
-
 // folds a structure by accumulating values in a `Monoid` 
 foldMapDefault :: (Foldable f, Monoid m, FoldableMap m f) => (a -> m) -> f a -> m
 export foldMapDefault = (_fold, foldable) => foldRight(

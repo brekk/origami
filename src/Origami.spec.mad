@@ -1,5 +1,3 @@
-import type { Maybe } from "Maybe"
-
 import Either from "Either"
 import { Left, Right } from "Either"
 import List from "List"
@@ -9,10 +7,7 @@ import String from "String"
 
 import Study from "study"
 
-import Foldable from "@/Foldable"
-import {} from "@/Foldable/Either"
-import {} from "@/Foldable/List"
-import _Maybe from "@/Foldable/Maybe"
+import O from "@/Origami"
 
 
 
@@ -27,9 +22,9 @@ safeSub = (acc, x) => x < 0 ? Left(x) : Right(acc - x)
 testFoldRight = Study.report(Study.caseN3(foldRight))
 testFoldLeft = Study.report(Study.caseN3(foldLeft))
 testFoldMap = Study.report(Study.caseN2(foldMap))
-testTraverseDrop = Study.report(Study.caseN2(Foldable.traverseDrop))
-testForDrop = Study.report(Study.caseN2(Foldable.forDrop))
-testFoldM = Study.report(Study.caseN3(Foldable.foldM))
+testTraverseDrop = Study.report(Study.caseN2(O.traverseDrop))
+testForDrop = Study.report(Study.caseN2(O.forDrop))
+testFoldM = Study.report(Study.caseN3(O.foldM))
 testTraverseDrop(
   "traverseDrop",
   [
@@ -39,7 +34,7 @@ testTraverseDrop(
     #[#[check, [1, 2, 3]], Left(2)],
   ],
 )
-Study.report(Foldable.sequenceDrop, "sequenceDrop", [#[[["a"], ["b"]], [{}]]])
+Study.report(O.sequenceDrop, "sequenceDrop", [#[[["a"], ["b"]], [{}]]])
 testForDrop(
   "forDrop",
   [
@@ -87,10 +82,10 @@ testFoldMap(
 )
 testFoldMap("foldMap - Maybe", [#[#[show, Just(5)], "5"], #[#[show, Nothing], ""]])
 testFoldMap("foldMap - Either", [#[#[show, Right(5)], "5"], #[#[show, Left(20)], ""]])
-Study.report(Foldable.foldDefault, "fold", [#[["a", "b", "c"], "abc"]])
-Study.report(Foldable.foldDefault, "fold - List", [#[[[1], [2], [3]], [1, 2, 3]]])
+Study.report(O.foldDefault, "fold", [#[["a", "b", "c"], "abc"]])
+Study.report(O.foldDefault, "fold - List", [#[[[1], [2], [3]], [1, 2, 3]]])
 Study.report(
-  Foldable.oneOf,
+  O.oneOf,
   "oneOf",
   [
     #[[Just("a"), Just("b"), Just("c")], Just("a")],
@@ -98,49 +93,45 @@ Study.report(
     #[[Nothing, Nothing, Nothing], Nothing],
   ],
 )
+Study.report(Study.caseN2(O.intercalate), "intercalate", [#[#[", ", ["a", "b", "c"]], "a, b, c"]])
 Study.report(
-  Study.caseN2(Foldable.intercalate),
-  "intercalate",
-  [#[#[", ", ["a", "b", "c"]], "a, b, c"]],
-)
-Study.report(
-  Study.caseN3(Foldable.surroundMap),
+  Study.caseN3(O.surroundMap),
   "surroundMap",
   [#[#["*", String.join(" -> "), [["a", "b", "c"]]], "*a -> b -> c*"]],
 )
-Study.report(Study.caseN2(Foldable.surround), "surround", [#[#["*", ["a", "b", "c"]], "*a*b*c*"]])
-Study.report(Study.caseN2(Foldable.all), "all", [#[#[(x) => x % 2 == 0, List.range(0, 10)], false]])
-Study.report(Study.caseN2(Foldable.any), "any", [#[#[(x) => x % 2 == 0, List.range(0, 10)], true]])
-Study.report(Foldable.and, "and", [#[[true, true, true], true], #[[false, true, true], false]])
+Study.report(Study.caseN2(O.surround), "surround", [#[#["*", ["a", "b", "c"]], "*a*b*c*"]])
+Study.report(Study.caseN2(O.all), "all", [#[#[(x) => x % 2 == 0, List.range(0, 10)], false]])
+Study.report(Study.caseN2(O.any), "any", [#[#[(x) => x % 2 == 0, List.range(0, 10)], true]])
+Study.report(O.and, "and", [#[[true, true, true], true], #[[false, true, true], false]])
 Study.report(
-  Foldable.or,
+  O.or,
   "or",
   [#[[true, true, true], true], #[[false, true, true], true], #[[false, false], false]],
 )
-Study.report(Foldable.sum, "sum", [#[List.range(0, 10), 45]])
-Study.report(Foldable.product, "product", [#[List.range(1, 10), 362880]])
+Study.report(O.sum, "sum", [#[List.range(0, 10), 45]])
+Study.report(O.product, "product", [#[List.range(1, 10), 362880]])
 Study.report(
-  Study.caseN2(Foldable.elem),
+  Study.caseN2(O.elem),
   "elem",
   [#[#[4, List.range(1, 10)], true], #[#[4, List.range(10, 20)], false]],
 )
 Study.report(
-  Study.caseN2(Foldable.notElem),
+  Study.caseN2(O.notElem),
   "notElem",
   [#[#[4, List.range(1, 10)], false], #[#[4, List.range(10, 20)], true]],
 )
 Study.report(
-  Study.caseN2(Foldable.indexLeft),
+  Study.caseN2(O.indexLeft),
   "indexLeft",
   [#[#[4, List.range(1, 10)], Just(5)], #[#[-4, List.range(10, 20)], Nothing]],
 )
 Study.report(
-  Study.caseN2(Foldable.indexRight),
+  Study.caseN2(O.indexRight),
   "indexRight",
   [#[#[4, List.range(1, 10)], Just(5)], #[#[-4, List.range(10, 20)], Nothing]],
 )
 Study.report(
-  Study.caseN2(Foldable.find),
+  Study.caseN2(O.find),
   "find",
   [
     #[#[(x) => x % 2 == 0, List.range(1, 10)], Just(2)],
@@ -148,24 +139,24 @@ Study.report(
   ],
 )
 Study.report(
-  Study.caseN2(Foldable.findMap),
+  Study.caseN2(O.findMap),
   "findMap",
   [#[#[(x) => x % 2 == 0 ? Just(5) : Nothing, List.range(1, 10)], Just(5)]],
 )
 Study.report(
-  Foldable.maximum,
+  O.maximum,
   "maximum",
   [#[List.range(0, 5), Just(4)], #[List.reverse(List.range(0, 5)), Just(4)]],
 )
 Study.report(
-  Foldable.minimum,
+  O.minimum,
   "minimum",
   [#[List.range(0, 5), Just(0)], #[List.reverse(List.range(0, 5)), Just(0)], #[[5], Just(5)]],
 )
-Study.report(Foldable.isEmpty, "isEmpty", [#[[], true], #[List.range(0, 3), false]])
-Study.report(Foldable.length, "length", [#[[], 0], #[List.range(0, 3), 3]])
+Study.report(O.isEmpty, "isEmpty", [#[[], true], #[List.range(0, 3), false]])
+Study.report(O.length, "length", [#[[], 0], #[List.range(0, 3), 3]])
 Study.report(
-  Foldable.lookup("test"),
+  O.lookup("test"),
   "lookup",
   [
     #[[#["xxx", []]], Nothing],
