@@ -1,1 +1,0 @@
-export type Additive a = Additive(a)

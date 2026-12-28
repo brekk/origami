@@ -3,24 +3,25 @@ import type { Either } from "Either"
 import { Left, Right } from "Either"
 
 import Foldable from "@/Foldable"
+export foldLeftEither = (fn, z, mb) => where (mb) {
+  Left(_) =>
+    z
 
+  Right(y) =>
+    fn(z, y)
+}
+
+export foldRightEither = (fn, z, mb) => where (mb) {
+  Left(_) =>
+    z
+  Right(y) =>
+    fn(y, z)
+}
+export foldMapEither = Foldable.foldMapDefault
 instance Foldable (Either a) {
-  foldLeft = (fn, z, mb) => where (mb) {
-    Left(_) =>
-      z
-
-    Right(y) =>
-      fn(z, y)
-  }
-
-  foldRight = (fn, z, mb) => where (mb) {
-    Left(_) =>
-      z
-
-    Right(y) =>
-      fn(y, z)
-  }
+  foldLeft = foldLeftEither
+  foldRight = foldRightEither
 }
 instance Monoid m => FoldableMap m (Either a) {
-  foldMap = Foldable.foldMapDefault
+  foldMap = foldMapEither
 }

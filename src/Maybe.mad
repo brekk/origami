@@ -1,6 +1,8 @@
-import {} from "@/Filterable/Maybe"
+import {} from "@/Foldable/Maybe"
 import {} from "@/Traversable/Maybe"
 
+export foldMapMaybe = foldMap
 export foldLeftMaybe = foldLeft
 export foldRightMaybe = foldRight
-export foldMapMaybe = foldMap
+export traverseMaybe = traverse
+export sequenceMaybe = sequence

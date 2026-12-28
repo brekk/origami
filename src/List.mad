@@ -4,3 +4,5 @@ import {} from "@/Traversable/List"
 export foldLeftList = foldLeft
 export foldRightList = foldRight
 export foldMapList = foldMap
+export traverseList = traverse
+export sequenceList = sequence

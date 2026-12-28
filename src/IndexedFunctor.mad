@@ -1,5 +1,9 @@
+import Fn from "Function"
 import {} from "Functor"
 
 interface IndexedFunctor i m {
   mapWithIndex :: (i -> a -> b) -> m a -> m b
 }
+
+// mapDefault :: IndexedFunctor i m => (a -> b) -> m a -> m b
+// export mapDefault = (fn, x) => mapWithIndex((_, v) => fn(v), x)

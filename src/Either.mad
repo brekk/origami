@@ -1,3 +1,8 @@
+import {} from "@/Foldable/Either"
 import {} from "@/Traversable/Either"
 
-// madlib format and prek format fight without this line
+export foldMapEither = foldMap
+export foldLeftEither = foldLeft
+export foldRightEither = foldRight
+export traverseEither = traverse
+export sequenceEither = sequence

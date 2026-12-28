@@ -8,20 +8,24 @@ import {} from "@/Foldable"
 import {} from "@/Foldable/Either"
 import {} from "@/Traversable"
 
+export sequenceEither = where {
+  Left(x) =>
+    pure(Left(x))
+
+  Right(x) =>
+    map(Right, x)
+}
+
+export traverseEither = (fn, x) => where (x) {
+  Right(y) =>
+    map(Right, fn(y))
+
+  Left(e) =>
+    pure(Left(e))
+}
+
 instance Applicative m => Traversable m (Either a) {
-  sequence = where {
-    Left(x) =>
-      pure(Left(x))
+  sequence = sequenceEither
 
-    Right(x) =>
-      map(Right, x)
-  }
-
-  traverse = (fn, x) => where (x) {
-    Right(y) =>
-      map(Right, fn(y))
-
-    Left(e) =>
-      pure(Left(e))
-  }
+  traverse = traverseEither
 }
