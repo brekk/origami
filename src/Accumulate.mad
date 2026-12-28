@@ -1,8 +1,6 @@
 import {} from "Applicative"
 import {} from "Functor"
 
-
-
 export type Accumulated s val = Accumulated(s, val)
 export agg = Accumulated
 value :: Accumulated s a -> a
@@ -17,7 +15,7 @@ export accum = where {
 }
 export type StateL s a = StateL(s -> Accumulated s a)
 stateL :: StateL s a -> s -> Accumulated s a
-export stateL = (st, s) => where(st) {
+export stateL = (st, s) => where (st) {
   StateL(fn) =>
     fn(s)
 }
@@ -38,7 +36,7 @@ instance Applicative (StateL s) {
       stateL(f),
       where {
         Accumulated(s1, f2) =>
-          where(stateL(x, s1)) {
+          where (stateL(x, s1)) {
             Accumulated(s2, x2) =>
               agg(s2, f2(x2))
           }
@@ -50,7 +48,7 @@ instance Applicative (StateL s) {
 }
 export type StateR s a = StateR(s -> Accumulated s a)
 stateR :: StateR s a -> s -> Accumulated s a
-export stateR = (st, s) => where(st) {
+export stateR = (st, s) => where (st) {
   StateR(fn) =>
     fn(s)
 }
@@ -67,9 +65,9 @@ instance Functor (StateR s) {
 }
 instance Applicative (StateR s) {
   ap = (f, x) => StateR(
-    (s) => where(stateR(x, s)) {
+    (s) => where (stateR(x, s)) {
       Accumulated(s1, x2) =>
-        where(stateR(f, s1)) {
+        where (stateR(f, s1)) {
           Accumulated(s2, f2) =>
             agg(s2, f2(x2))
         }

@@ -10,8 +10,6 @@ import {} from "@/Traversable/Either"
 import {} from "@/Traversable/List"
 import {} from "@/Traversable/Maybe"
 
-
-
 letters = String.split("")
 testTraverse = Study.report(Study.caseN2(traverse))
 testTraverse(

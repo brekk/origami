@@ -4,10 +4,8 @@ import { Left, Right } from "Either"
 
 import Foldable from "@/Foldable"
 
-
-
 instance Foldable (Either a) {
-  foldLeft = (fn, z, mb) => where(mb) {
+  foldLeft = (fn, z, mb) => where (mb) {
     Left(_) =>
       z
 
@@ -15,7 +13,7 @@ instance Foldable (Either a) {
       fn(z, y)
   }
 
-  foldRight = (fn, z, mb) => where(mb) {
+  foldRight = (fn, z, mb) => where (mb) {
     Left(_) =>
       z
 

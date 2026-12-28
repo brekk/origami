@@ -5,8 +5,6 @@ import { Just, Nothing } from "Maybe"
 import {} from "@/Foldable"
 import {} from "@/Maybe"
 
-
-
 showMaybe :: Foldable f => String -> b -> f a -> b
 showMaybe = (k, x) => pipe(
   foldRight(IO.pTrace(k)),

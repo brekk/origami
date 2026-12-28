@@ -1,0 +1,5 @@
+import {} from "Functor"
+
+interface IndexedFunctor i m {
+  mapWithIndex :: (i -> a -> b) -> m a -> m b
+}

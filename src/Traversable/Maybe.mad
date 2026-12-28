@@ -8,8 +8,6 @@ import {} from "@/Foldable"
 import {} from "@/Foldable/Maybe"
 import {} from "@/Traversable"
 
-
-
 instance Applicative m => Traversable m Maybe {
   sequence = where {
     Nothing =>
@@ -19,7 +17,7 @@ instance Applicative m => Traversable m Maybe {
       map(Just, y)
   }
 
-  traverse = (fn, x) => where(x) {
+  traverse = (fn, x) => where (x) {
     Just(y) =>
       map(Just, fn(y))
 

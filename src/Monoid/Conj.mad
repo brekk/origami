@@ -3,8 +3,6 @@ import List from "List"
 
 import { foldMap } from "@/Foldable"
 
-
-
 // export type Conj a = Conj(a)
 // derive Comparable Conj
 // instance Functor Conj {
@@ -16,7 +14,7 @@ import { foldMap } from "@/Foldable"
 
 export type Conj = Conj(Boolean)
 instance Semigroup Conj {
-  assoc = (x, y) => where(#[x, y]) {
+  assoc = (x, y) => where (#[x, y]) {
     #[Conj(a), Conj(b)] =>
       Conj(a && b)
   }
@@ -29,7 +27,7 @@ instance Monoid Conj {
   mempty = Conj(true)
 }
 all :: Foldable f => (a -> Boolean) -> f a -> Boolean
-export all = (f, xs) => where(foldMap((x) => Conj(f(x)), xs)) {
+export all = (f, xs) => where (foldMap((x) => Conj(f(x)), xs)) {
   Conj(b) =>
     b
 }

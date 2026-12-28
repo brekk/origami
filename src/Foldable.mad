@@ -7,8 +7,6 @@ import Fn from "Function"
 import Math from "Math"
 import { Just, Nothing } from "Maybe"
 
-
-
 // Based on
 // https://github.com/purescript/purescript-foldable-traversable
 // /*
@@ -119,7 +117,7 @@ export notElem = (a, as) => !elem(a, as)
 indexLeft :: Foldable f => Integer -> f a -> Maybe a
 export indexLeft = (idx, xs) => pipe(
   foldLeft(
-    ({ pos, found }, a) => where(found) {
+    ({ pos, found }, a) => where (found) {
       Just(_) =>
         { pos, found }
 
@@ -134,7 +132,7 @@ export indexLeft = (idx, xs) => pipe(
 indexRight :: Foldable f => Integer -> f a -> Maybe a
 export indexRight = (idx, xs) => pipe(
   foldRight(
-    (a, { pos, found }) => where(found) {
+    (a, { pos, found }) => where (found) {
       Just(_) =>
         { pos, found }
 
@@ -148,7 +146,7 @@ export indexRight = (idx, xs) => pipe(
 // Try to find an element in a data structure which satisfies a predicate.
 find :: Foldable f => (a -> Boolean) -> f a -> Maybe a
 export find = (p, xs) => foldLeft(
-  (found, x) => where(found) {
+  (found, x) => where (found) {
     Nothing =>
       p(x) ? Just(x) : Nothing
 
@@ -161,7 +159,7 @@ export find = (p, xs) => foldLeft(
 // Try to find an element in a data structure which satisfies a predicate mapping.
 findMap :: Foldable f => (a -> Maybe b) -> f a -> Maybe b
 export findMap = (p, xs) => foldLeft(
-  (found, x) => where(found) {
+  (found, x) => where (found) {
     Nothing =>
       p(x)
 
@@ -176,7 +174,7 @@ export findMap = (p, xs) => foldLeft(
 // the `Comparison` type class laws); if it does not, the behaviour is undefined.
 maximumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
 export maximumBy = (cmp, xs) => foldLeft(
-  (best, y) => where(best) {
+  (best, y) => where (best) {
     Nothing =>
       Just(y)
 
@@ -193,7 +191,7 @@ export maximum = maximumBy(compare)
 // the `Comparison` type class laws); if it does not, the behaviour is undefined.
 minimumBy :: Foldable f => (a -> a -> Comparison) -> f a -> Maybe a
 export minimumBy = (cmp, xs) => foldLeft(
-  (best, y) => where(best) {
+  (best, y) => where (best) {
     Nothing =>
       Just(y)
 
@@ -212,12 +210,12 @@ export length = foldLeft((c, _) => Math.add(1, c), 0)
 // Lookup a value in a data structure of `Tuple`s, generalizing association lists.
 lookup :: (Foldable f, Eq a) => a -> f #[a, b] -> Maybe b
 export lookup = (key, xs) => foldLeft(
-  (found, pair) => where(found) {
+  (found, pair) => where (found) {
     Just(_) =>
       found
 
     Nothing =>
-      where(pair) {
+      where (pair) {
         #[k, v] =>
           k == key ? Just(v) : Nothing
       }
@@ -225,3 +223,19 @@ export lookup = (key, xs) => foldLeft(
   Nothing,
   xs,
 )
+
+export type Stoppable x = Continue(x) | Stop(x)
+foldUntil :: (b -> a -> Stoppable b) -> b -> List a -> b
+export foldUntil = (f, acc, list) => where (list) {
+  [] =>
+    acc
+
+  [x, ...rest] =>
+    where (f(acc, x)) {
+      Continue(y) =>
+        foldUntil(f, y, rest)
+
+      Stop(y) =>
+        y
+    }
+}

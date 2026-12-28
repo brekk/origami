@@ -6,8 +6,6 @@ import {} from "List"
 import Acc from "@/Accumulate"
 import {} from "@/Foldable"
 
-
-
 interface (Applicative m,
 Functor ff,
 Foldable ff) => Traversable m ff {

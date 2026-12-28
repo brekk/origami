@@ -2,8 +2,6 @@ import List from "List"
 
 import Foldable from "@/Foldable"
 
-
-
 instance Foldable List {
   foldLeft = List.reduce
 

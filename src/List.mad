@@ -1,6 +1,6 @@
+import {} from "@/Filterable/List"
 import {} from "@/Traversable/List"
 
-
-
-
-// madlib format and prek format fight without this line
+export foldLeftList = foldLeft
+export foldRightList = foldRight
+export foldMapList = foldMap

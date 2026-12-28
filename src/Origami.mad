@@ -1,10 +1,14 @@
 import {} from "@/Either"
 import FF from "@/Foldable"
+import {} from "@/Foldable/Either"
+import {} from "@/Foldable/List"
+import {} from "@/Foldable/Maybe"
 import {} from "@/List"
 import {} from "@/Maybe"
 import TT from "@/Traversable"
-
-
+import {} from "@/Traversable/Either"
+import {} from "@/Traversable/List"
+import {} from "@/Traversable/Maybe"
 
 // Traversable
 export traverseDefault = TT.traverseDefault

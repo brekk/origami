@@ -8,8 +8,6 @@ import {} from "@/Foldable"
 import {} from "@/Foldable/Either"
 import {} from "@/Traversable"
 
-
-
 instance Applicative m => Traversable m (Either a) {
   sequence = where {
     Left(x) =>
@@ -19,7 +17,7 @@ instance Applicative m => Traversable m (Either a) {
       map(Right, x)
   }
 
-  traverse = (fn, x) => where(x) {
+  traverse = (fn, x) => where (x) {
     Right(y) =>
       map(Right, fn(y))
 

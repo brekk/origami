@@ -1,6 +1,3 @@
 import {} from "@/Traversable/Either"
 
-
-
-
 // madlib format and prek format fight without this line

@@ -9,8 +9,6 @@ import Study from "study"
 
 import O from "@/Origami"
 
-
-
 subR = (x, acc) => x - acc
 subL = (acc, x) => acc - x
 cons = (x, acc) => [x, ...acc]
