@@ -1,5 +1,5 @@
 {
-  "buildHash": "2a8f55c215b0ce7b30569db17c087439",
+  "buildHash": "ce4ecf1288addc39a885f5057ce11778",
   "jsApi": {
     "apiAliases": {},
     "apiInstances": [
@@ -152,5 +152,5 @@
        "src/Accumulate.mad#StateR s a": ["StateR (s -> Accumulated s a)"]
     }
   },
-  "versionHash": "7663d0c47292d3c50eb71d008ed8a340"
+  "versionHash": "02f4b6c2b9b79a9b6868ced06242d888"
 }
